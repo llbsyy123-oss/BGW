@@ -1,0 +1,18 @@
+// 在 index.html 的 <script> 标签里
+document.getElementById('myForm').addEventListener('submit', async (e) => {
+  e.preventDefault(); // 阻止页面刷新
+  const formData = {
+    name: document.getElementById('name').value,
+    message: document.getElementById('message').value
+  };
+
+  // 调用你自己的 /api/submit 接口
+  const response = await fetch('/api/submit', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(formData)
+  });
+  const result = await response.json();
+  // 把 Grok 的回复显示在页面上
+  document.getElementById('grok-reply').textContent = result.reply;
+});
