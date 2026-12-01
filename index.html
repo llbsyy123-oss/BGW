@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grok 表单测试</title>
+    <style>
+        body { font-family: sans-serif; max-width: 500px; margin: 40px auto; padding: 20px; }
+        input, textarea, button { width: 100%; margin-bottom: 15px; padding: 10px; box-sizing: border-box; }
+        #grok-reply { margin-top: 20px; padding: 15px; background: #f0f0f0; border-radius: 5px; white-space: pre-wrap; }
+    </style>
+</head>
+<body>
+    <h2>向 Grok 发送信息</h2>
+    <form id="myForm">
+        <input type="text" id="name" placeholder="你的名字" required>
+        <textarea id="message" placeholder="你想对 Grok 说什么？" rows="4" required></textarea>
+        <button type="submit" id="submitBtn">提交给 Grok</button>
+    </form>
+    <div id="grok-reply">等待回复...</div>
+
+    <!-- 重点：JS 代码放在这里 -->
+    <script>
+        document.getElementById('myForm').addEventListener('submit', async (e) => {
+            e.preventDefault(); // 阻止页面刷新
+            const replyDiv = document.getElementById('grok-reply');
+            const submitBtn = document.getElementById('submitBtn');
+            
+            replyDiv.textContent = "Grok 正在思考中...";
+            submitBtn.disabled = true;
+
+            const formData = {
+                name: document.getElementById('name').value,
+                message: document.getElementById('message').value
+            };
+
+            try {
+                const response = await fetch('/api/submit', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+                
+                const result = await response.json();
+                
+                if (response.ok) {
+                    replyDiv.textContent = result.reply;
+                } else {
+                    replyDiv.textContent = "出错了: " + (result.error || "未知错误");
+                }
+            } catch (error) {
+                replyDiv.textContent = "网络请求失败，请检查控制台。";
+            } finally {
+                submitBtn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
